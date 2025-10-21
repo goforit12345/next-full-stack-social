@@ -1,0 +1,23 @@
+
+[
+  {
+    "title": "HomePage",
+    "img": "home.png"
+  },
+  {
+    "title": "Friends",
+    "img": "friends.png"
+  },
+  {
+    "title": "Groups",
+    "img": "groups.png"
+  },
+  {
+    "title": "Stories",
+    "img": "stories.png"
+  },
+  {
+    "title": "Profile",
+    "img": "noAvatar.png"
+  }
+]

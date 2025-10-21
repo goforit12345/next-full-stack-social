@@ -1,0 +1,42 @@
+[
+  {
+    "title": "My Posts",
+    "src" : "/posts.png"
+  },
+  {
+    "title": "Activity",
+    "src" : "/activity.png"
+  },
+  {
+    "title": "Marketplace",
+    "src" : "/market.png"
+  },
+  {
+    "title": "Events",
+    "src" : "/events.png"
+  },
+  {
+    "title": "Albums",
+    "src" : "/albums.png"
+  },
+  {
+    "title": "Videos",
+    "src" : "/videos.png"
+  },
+  {
+    "title": "News",
+    "src" : "/news.png"
+  },
+  {
+    "title": "Courses",
+    "src" : "/courses.png"
+  },
+  {
+    "title": "Lists",
+    "src" : "/lists.png"
+  },
+  {
+    "title": "Settings",
+    "src" : "/settings.png"
+  }
+]
