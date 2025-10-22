@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { User } from "../../generated/prisma";
 
-const UserMediaCard = ({userId}:{userId?:string}) => {
+const UserMediaCard = ({user}:{user:User}) => {
   return (
     <div className="p-4 flex flex-col gap-3 bg-white rounded-lg shadow-lg text-sm text-gray-500">
       {/*  LINE 1 */}

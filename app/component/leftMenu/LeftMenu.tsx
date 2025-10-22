@@ -4,7 +4,7 @@ import Image from "next/image";
 
 import leftMenuIcons from "@/public/data/leftMenuIcons.json";
 import { Fragment } from "react";
-import Ad from "./Ad";
+import Ad from "../Ad";
 
 const LeftMenu = ({type = "home"}:{type?: "home" | "profile"}) => {
   return (
