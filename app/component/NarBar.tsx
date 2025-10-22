@@ -2,7 +2,7 @@ import Link from "next/link";
 import MobileMenu from "./MobileMenu";
 import Image from "next/image";
 import narbarData from "@/public/data/narbar.json";
-import { ClerkLoaded, ClerkLoading } from "@clerk/nextjs";
+import { ClerkLoaded, ClerkLoading, UserButton } from "@clerk/nextjs";
 import { SignedIn, SignedOut } from "@clerk/nextjs";
 
 const NarBar = () => {
@@ -42,14 +42,17 @@ const NarBar = () => {
         </ClerkLoading>
         <ClerkLoaded>
           <SignedIn>
-            <div className="cursor-pointer">
-              <Image src="/people.png" alt="people" width={20} height={20} />
-            </div>
-            <div className="cursor-pointer">
-              <Image src="/messages.png" alt="message" width={20} height={20} />
-            </div>
-            <div className="cursor-pointer">
-              <Image src="/notifications.png" alt="notifications" width={20} height={20} />
+            <div className="flex gap-4 items-center">
+              <div className="cursor-pointer">
+                <Image src="/people.png" alt="people" width={20} height={20} />
+              </div>
+              <div className="cursor-pointer">
+                <Image src="/messages.png" alt="message" width={20} height={20} />
+              </div>
+              <div className="cursor-pointer">
+                <Image src="/notifications.png" alt="notifications" width={20} height={20} />
+              </div>
+              <UserButton />
             </div>
           </SignedIn>
           <SignedOut>

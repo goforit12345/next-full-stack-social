@@ -1,17 +1,46 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { 
+  clerkMiddleware, 
+  createRouteMatcher 
+} from '@clerk/nextjs/server'
+import { NextResponse } from 'next/server'
 
-const isProtectedRoute = createRouteMatcher(["/settings(.*)"])
+// 定义需要保护的路由
+const isProtectedRoute = createRouteMatcher([
+  '/settings(.*)',
+  '/dashboard(.*)',
+  '/',  // 首页也需要登录
+])
 
-export default clerkMiddleware((auth,req)=>{
-  // 👇 新版 auth 已经是 Clerk 提供的对象，可以直接调用 .protect()：
-  if(isProtectedRoute(req)) auth.protect();
-});
+// 定义公开路由（不需要登录）
+const isPublicRoute = createRouteMatcher([
+  '/sign-in(.*)',
+  '/sign-up(.*)',
+  '/api/webhooks(.*)',
+  '/api/webhooks/clerk',
+  '/api/public(.*)'
+])
+
+export default clerkMiddleware(async (auth, req) => {
+  const { userId } = await auth()  // 👈 获取当前用户
+  
+  // 如果是公开路由，直接放行
+  if (isPublicRoute(req)) {
+    return NextResponse.next()
+  }
+  
+  // 如果是受保护路由且未登录，重定向到登录页
+  if (isProtectedRoute(req) && !userId) {
+    const signInUrl = new URL('/sign-in', req.url)
+    signInUrl.searchParams.set('redirect_url', req.url)  // 保存原始 URL
+    return NextResponse.redirect(signInUrl)
+  }
+  
+  return NextResponse.next()
+})
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
     '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run for API routes
     '/(api|trpc)(.*)',
   ],
-};
+}

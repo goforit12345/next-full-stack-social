@@ -1,6 +1,21 @@
+import { prisma } from "@/lib/client";
+import { auth } from "@clerk/nextjs/server";
 import Image from "next/image";
 
-const ProfileCard = () => {
+const ProfileCard = async () => {
+  // 给解构出来的变量添加类型是多余的，而且通常会降低代码的可读性
+  const {userId} = await auth();
+
+  if(!userId) return null;
+
+  const user = await prisma.user.findFirst({
+    where: {
+      id:userId,
+    }
+  })
+
+  console.log(user)
+
   return (
     <div className="p-4 flex flex-col gap-4 bg-white rounded-lg shadow-lg text-sm text-gray-500">
       <div className="h-20 relative">
