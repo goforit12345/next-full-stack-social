@@ -1,5 +1,5 @@
 "use client"
-import { switchFollow } from "@/lib/followingSideActions"
+import { switchBlock, switchFollow } from "@/lib/followingSideActions"
 import { useOptimistic, useState } from "react"
 
 const UserInfoCardInteraction = ({
@@ -38,11 +38,31 @@ const UserInfoCardInteraction = ({
     }
   }
 
+  const block = async () => {
+    switchOptimisticBlock("");
+    try{
+      await switchBlock(userId);
+      setUserState(prev => ({
+        ...prev,
+        blocked: !!!prev.blocked,
+      }))
+    }catch(err){
+      console.log(err)
+    }
+  }
+
   const [optimisticFollow,switchOptimisticFollow] = useOptimistic(
     userState, (state) =>({
       ...state,
       following: state.following && false,
       followingRequestSent: !state.following && !state.followingRequestSent ? true : false,
+      isSending: true,
+    })
+  )
+  const [optimisticBlock, switchOptimisticBlock] = useOptimistic(
+    userState,(state) => ({
+      ...state,
+      blocked: !!!state.blocked,
       isSending: true,
     })
   )
@@ -55,10 +75,11 @@ const UserInfoCardInteraction = ({
         {optimisticFollow.isSending && <span className="text-xs text-gray-100">&nbsp;&nbsp;(sending...)</span>}
       </button>
     </form>
-    <form action="" className="flex items-end">
-      <span className="ml-auto cursor-pointer">
-        {optimisticFollow.blocked ? "Unblock User" : "Block User"}
-      </span>
+    <form action={block} className="flex items-end">
+      <button className="ml-auto cursor-pointer">
+        {optimisticBlock.blocked ? "Unblock User" : "Block User"}
+        {optimisticBlock.isSending && <span className="text-xs text-gray-600">&nbsp;&nbsp;(sending...)</span>}
+      </button>
     </form>
     </>
   )

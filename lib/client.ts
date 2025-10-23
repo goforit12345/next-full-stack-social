@@ -1,12 +1,16 @@
-import { PrismaClient } from "@/app/generated/prisma";
+import { PrismaClient } from "@prisma/client";
+import { withAccelerate } from "@prisma/extension-accelerate";
 
-// 1. globalThis (或 global) 是一个不会被热重载清除的对象
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
+// ✅ 这里不要用原始 PrismaClient，而是让类型自动推断 $extends 的返回类型
+const globalForPrisma = globalThis as unknown as { prisma?: ReturnType<typeof makePrisma> };
 
-// 2. 检查全局对象上是否已经存在实例
-export const prisma =
-  globalForPrisma.prisma || new PrismaClient(); // 如果没有，就创建一个
+function makePrisma() {
+  return new PrismaClient().$extends(withAccelerate());
+}
 
-// 3. 在开发环境下，将新创建的实例挂载到全局对象上
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma; 
-// 这样在下一次热重载时，代码就不会再创建新的实例了
+// 如果已有 prisma 就用它，否则新建
+export const prisma = globalForPrisma.prisma ?? makePrisma();
+
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}

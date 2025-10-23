@@ -1,11 +1,11 @@
 import { Long_Cang } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import { User } from "../../generated/prisma";
 import { dateFormatter } from "../../utils/dateFormatter";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/client";
 import UserInfoCardInteraction from "./UserInfoCardInteraction";
+import { User } from "@prisma/client";
 
 
 const UserInfoCard = async ({user}:{user:User}) => {
