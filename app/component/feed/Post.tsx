@@ -1,60 +1,91 @@
 import Image from "next/image";
 import Comments from "./Comments";
-const Post = (props:{picUrl?:string}) => {
-  const {picUrl = "https://images.pexels.com/photos/34355913/pexels-photo-34355913.jpeg"} = props;
+import { Prisma } from "@prisma/client";
+import PostInteraction from "./PostInteraction";
+import { Suspense } from "react";
+import PostInfo from "./PostInfo";
+import { useUser } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
+
+type PostType = {
+  user: {
+    desc: string | null;
+    id: string;
+    username: string;
+    createdAt: Date;
+    avatar: string | null;
+    cover: string | null;
+    name: string | null;
+    surname: string | null;
+    city: string | null;
+    school: string | null;
+    work: string | null;
+    website: string | null;
+  };
+  likes: {
+    userId: string;
+  }[];
+  _count: {
+    comments: number;
+  };
+} & {
+  img: string | null;
+  desc: string;
+  id: number;
+  userId: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const Post = async ({ post }: { post: PostType }) => {
+  const { userId } = await auth();
   return (
     <div className="flex flex-col gap-4">
       {/* USER PROFILE */}
       <div className="flex items-center justify-between">
         <div className="flex gap-4 items-center">
-          <Image src="https://images.pexels.com/photos/2216350/pexels-photo-2216350.jpeg" alt="pic" width={40} height={40} className="w-10 h-10 rounded-full " />
-          <span>Lucile Goodwin</span>
+          <Image
+            src={post.user.avatar || "/noAvatar.png"}
+            alt="pic"
+            width={40}
+            height={40}
+            className="w-10 h-10 rounded-full "
+          />
+          <span>
+            {post.user.name && post.user.surname
+              ? post.user.name + " " + post.user.surname
+              : post.user.username}
+          </span>
         </div>
-        <Image src="/more.png" alt="" width={16} height={16} className="w-4 h-4 rounded-full self-start cursor-pointer" />
+        {post.user.id === userId && <PostInfo postId={post.id} />}
       </div>
 
       {/* DESCRIP */}
       <div className="flex flex-col gap-4">
         <div className="w-full min-h-96 relative ">
-          <Image src={picUrl}
-          alt="pic" width={400} height={400} className="w-full" />
-          <p className="mt-2">Lorem ipsum dolor sit amet consectetur adipisicing elit. Necessitatibus iste pariatur maiores culpa expedita, totam quos esse aliquid. Facilis laudantium quibusdam repellendus dolor beatae possimus tempore culpa ex quidem magni.</p>
+          <Image
+            src={post.img || "/noCover.png"}
+            alt="pic"
+            width={400}
+            height={400}
+            className="w-full"
+          />
+          <p className="mt-2">{post.desc}</p>
         </div>
       </div>
 
       {/* INTERACTION */}
-      <div className="flex items-center text-sm gap-6">
-        
-        <div className="flex items-center bg-slate-100 justify-between gap-4 text-gray-500 p-2 rounded-xl cursor-pointer">
-          <Image src="/like.png" alt="pic" width={16} height={16} className="w-4 h-4" />
-          <span>|</span>
-          <span>123
-            <span className="hidden md:inline">Likes</span>
-          </span>
-        </div>
-
-        <div className="flex gap-4 items-center bg-slate-100 justify-between text-gray-500 p-2 rounded-xl cursor-pointer">
-          <Image src="/comment.png" alt="pic" width={16} height={16} className="w-4 h-4" />
-          <span>|</span>
-          <span>123
-            <span className="hidden md:inline">Comments</span>
-          </span>
-        </div>
-
-        <div className="flex gap-4 items-center bg-slate-100 justify-between text-gray-500 p-2 rounded-xl cursor-pointer ml-auto">
-          <Image src="/share.png" alt="pic" width={16} height={16} className="w-4 h-4" />
-          <span>|</span>
-          <span>123
-            <span className="hidden md:inline">Shares</span>
-          </span>
-        </div>
-
-      </div>
-
-      {/* COMMENTS */}
-      <Comments/>
+      <Suspense fallback="Loading...">
+        <PostInteraction
+          postId={post.id}
+          likes={post.likes}
+          commentNumber={post._count.comments}
+        />
+        {/* COMMENTS */}
+        <Comments postId={post.id} />
+      </Suspense>
     </div>
-  )
-}
+  );
+};
 
 export default Post;

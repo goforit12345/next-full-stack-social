@@ -80,7 +80,12 @@ model Follower{
   followerId String
   following User @relation("UserFollowings",fields: [followingId],references: [id], onDelete: Cascade)
   followingId String
+  @@unique([followerId,followingId])
 }
+
+// 这里的request，最好有一个status，记录请求状态，status     FollowRequestStatus @default(PENDING)
+//而且指定四个状态 enum FollowRequestStatus {PENDING ACCEPTED REJECTED CANCELED}
+//但是由于涉及多个页面，暂时不作修改。
 model FollowRequest{
   id Int @id @default(autoincrement())
   createdAt DateTime @default(now())
@@ -107,6 +112,6 @@ model Story{
   expiresAt DateTime
   img String?
   user User @relation(fields: [userId],references: [id], onDelete: Cascade)
-  userId String @unique
+  userId String
 }
 

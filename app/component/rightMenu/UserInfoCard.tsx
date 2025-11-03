@@ -1,4 +1,3 @@
-import { Long_Cang } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { dateFormatter } from "../../utils/dateFormatter";
@@ -6,46 +5,47 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/client";
 import UserInfoCardInteraction from "./UserInfoCardInteraction";
 import { User } from "@prisma/client";
+import UpdateUser from "./UpdateUser";
 
-
-const UserInfoCard = async ({user}:{user:User}) => {
-
+const UserInfoCard = async ({ user }: { user: User }) => {
   const createAtDate = new Date(user.createdAt);
   const formattedDate = dateFormatter(createAtDate);
 
   // there're follow and block buttons, follow have two infos, certain or uncertain, uncertain is
-  // you sent following request but don't know whether be passed. 
+  // you sent following request but don't know whether be passed.
   let isUserBlocked = false;
   let isFollowing = false;
   let isFollowingSent = false;
 
   // currentUser is checked by clerk, indicating the user of the browser.
   // and the user of the page you're checking is fetched from database by params.username!
-  const {userId: currentUserId} = await auth();
-  if(currentUserId){
+  const { userId: currentUserId } = await auth();
+  if (currentUserId) {
     const blockRes = await prisma.block.findFirst({
-      where:{
+      where: {
         blockerId: currentUserId,
         blockedId: user.id,
-      }
-    })
-    blockRes ? (isUserBlocked = true) : (isUserBlocked = false);
+      },
+    });
+    isUserBlocked = blockRes ? true : false;
 
     const followingRes = await prisma.follower.findFirst({
       where: {
         followerId: currentUserId,
         followingId: user.id,
-      }
-    })
-    followingRes ? (isFollowing = true) : (isFollowing = false);
+      },
+    });
+
+    isFollowing = followingRes ? true : false;
 
     const followingReqSentRes = await prisma.followRequest.findFirst({
       where: {
         senderId: currentUserId,
         receiverId: user.id,
-      }
-    })
-    followingReqSentRes ? (isFollowingSent = true) : (isFollowingSent = false);
+      },
+    });
+
+    isFollowingSent = followingReqSentRes ? true : false;
   }
 
   return (
@@ -53,12 +53,20 @@ const UserInfoCard = async ({user}:{user:User}) => {
       {/*  LINE 1 */}
       <div className="flex justify-between items-center">
         <span className="text-gray-500">User Information</span>
-        <Link href="/" className="text-blue-500 text-xs">See all</Link>
+        {currentUserId === user.id ? (
+          <UpdateUser user={user} />
+        ) : (
+          <Link href="/" className="text-blue-500 text-xs cursor-pointer">
+            See all
+          </Link>
+        )}
       </div>
       {/* LINE 2 */}
       <div className="">
         <span className="text-black font-bold text-base pr-2">
-          {(user.name && user.surname) ? user.name + " " + user.surname : user.username}
+          {user.name && user.surname
+            ? user.name + " " + user.surname
+            : user.username}
         </span>
         <span>@{user.username}</span>
       </div>
@@ -67,42 +75,89 @@ const UserInfoCard = async ({user}:{user:User}) => {
       {/* LINE 4 - 7 INFORMATION */}
       {user.city && (
         <div className="flex items-center gap-2">
-          <Image src="/map.png" alt="" height={16} width={16} className="w-4 h-4" />
-          <span>Living in <strong>{user.city}</strong></span>
+          <Image
+            src="/map.png"
+            alt=""
+            height={16}
+            width={16}
+            className="w-4 h-4"
+          />
+          <span>
+            Living in <strong>{user.city}</strong>
+          </span>
         </div>
       )}
       {user.school && (
         <div className="flex items-center gap-2">
-          <Image src="/school.png" alt="" height={16} width={16} className="w-4 h-4" />
-          <span>Went to <strong>{user.school} School</strong></span>
+          <Image
+            src="/school.png"
+            alt=""
+            height={16}
+            width={16}
+            className="w-4 h-4"
+          />
+          <span>
+            Went to <strong>{user.school} School</strong>
+          </span>
         </div>
       )}
       {user.work && (
         <div className="flex items-center gap-2">
-          <Image src="/work.png" alt="" height={16} width={16} className="w-4 h-4" />
-          <span>Works at <strong>{user.work}</strong></span>
+          <Image
+            src="/work.png"
+            alt=""
+            height={16}
+            width={16}
+            className="w-4 h-4"
+          />
+          <span>
+            Works at <strong>{user.work}</strong>
+          </span>
         </div>
       )}
-      
-      <div className="flex justify-between">
+
+      <div className="flex justify-between gap-4">
         {user.website && (
           <div className="flex items-center gap-2">
-            <Image src="/link.png" alt="" height={16} width={16} className="w-4 h-4" />
-            <span className="text-blue-500 font-medium">lama.dev</span>
+            <Image
+              src="/link.png"
+              alt=""
+              height={16}
+              width={16}
+              className="w-4 h-4"
+            />
+            <span
+              className="text-blue-500 font-medium truncate cursor-pointer"
+              title={user.website}
+            >
+              {user.website}
+            </span>
           </div>
         )}
-        
+
         <div className="flex items-center gap-2">
-          <Image src="/date.png" alt="" height={16} width={16} className="w-4 h-4" />
+          <Image
+            src="/date.png"
+            alt=""
+            height={16}
+            width={16}
+            className="w-4 h-4"
+          />
           <span className="">Joined at {formattedDate}</span>
         </div>
       </div>
-      {/* LINE 8 BUTTON & BLOCK */}
-      <UserInfoCardInteraction userId={user.id} currentUserId={currentUserId} 
-      isUserBlocked={isUserBlocked} isFollowing={isFollowing} isFollowingSent={isFollowingSent} />
-      
+      {/* LINE 8 BUTTON & BLOCK  如果是自己的主页，就没有 interaction card！*/}
+
+      {currentUserId && currentUserId !== user.id && (
+        <UserInfoCardInteraction
+          userId={user.id}
+          isUserBlocked={isUserBlocked}
+          isFollowing={isFollowing}
+          isFollowingSent={isFollowingSent}
+        />
+      )}
     </div>
-  )
-}
+  );
+};
 
 export default UserInfoCard;
